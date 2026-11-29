@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "harness" / "scoring"))
-from harness import FixtureProvenance, propagate_staleness, resolve_state, export_gate  # noqa: E402
+from harness import FixtureProvenance, coverage_identity, propagate_staleness, resolve_state, export_gate  # noqa: E402
 from _queue_snapshot_vendored import SnapshotError, validate, SCHEMA_VERSION  # noqa: E402
 
 FIXTURES = json.loads((REPO_ROOT / "harness" / "scoring" / "fixtures" / "fixtures.json").read_text())
@@ -79,6 +79,24 @@ class TestCollaborationFixtures(unittest.TestCase):
         self.assertIn("TRUNCATED_GENERATION", trunc["expected"])
         ns = fixture("fx-namespace-collision")
         self.assertIn("REJECT", ns["expected"])
+
+
+class ScoringAdmissionTests(unittest.TestCase):
+    def test_empty_coverage_has_no_admissible_denominator(self):
+        self.assertEqual(coverage_identity(set(), set()), "UNAVAILABLE")
+        self.assertTrue(coverage_identity({"unexpected"}, set()).startswith("BLOCKED:extra"))
+        self.assertTrue(coverage_identity(set(), {"required"}).startswith("BLOCKED:missing"))
+
+    def test_unrecognized_or_missing_state_cannot_produce_a_known_verdict(self):
+        for states in ([], ["FRESH", "UNKNOWN"], ["UNKNOWN", "ZERO_VETO"]):
+            with self.subTest(states=states), self.assertRaises(ValueError):
+                resolve_state(states)
+
+    def test_admissible_license_also_requires_source_and_revision(self):
+        missing_fields = [("", "v1"), ("source", ""), (" ", "v1"), ("source", "  "), (None, "v1")]
+        for source, revision in missing_fields:
+            with self.subTest(source=source, revision=revision):
+                self.assertFalse(FixtureProvenance(source, "MIT", revision).admits_import())
 
 
 if __name__ == "__main__":
