@@ -8,9 +8,8 @@ are the ones the collaborating lab adopted from the September forum posts.
 They are implemented here as they were specified there, not re-invented.
 
 Protocol-independent by design: the rubric and arm definitions plug in when
-the draft protocol arrives. Fail-closed everywhere: an arm cannot run
-unpinned, a case cannot load without its provenance, and an export cannot
-leave with a non-opaque identifier.
+the draft protocol arrives. The row validator checks declared keys and the case identifier's syntax.
+The operator separately controls release at the holding site.
 """
 from __future__ import annotations
 
@@ -27,10 +26,9 @@ STATE_RANK = {s: i for i, s in enumerate(STATE_PRECEDENCE)}
 
 def resolve_state(states: list[str]) -> str:
     """Precedence resolution: the highest-precedence state wins."""
-    valid = [s for s in states if s in STATE_RANK]
-    if not valid:
-        raise ValueError(f"no known states in {states}")
-    return max(valid, key=lambda s: STATE_RANK[s])
+    if not states or any(state not in STATE_RANK for state in states):
+        raise ValueError("state list is empty or contains an undeclared state")
+    return max(states, key=STATE_RANK.__getitem__)
 
 
 # ---- staleness propagation to descendants ----
@@ -74,6 +72,8 @@ def coverage_identity(covered: set[str], required: set[str]) -> str:
         return f"BLOCKED:missing={sorted(missing)}"
     if extra:
         return f"BLOCKED:extra={sorted(extra)}"
+    if not required:
+        return "UNAVAILABLE"
     return "ADMITTED"
 
 
@@ -106,6 +106,9 @@ class FixtureProvenance:
     transformation_history: tuple[str, ...] = field(default=())
 
     def admits_import(self) -> bool:
+        if not all(isinstance(value, str) and value.strip()
+                   for value in (self.source, self.source_revision, self.license)):
+            return False
         return self.license.upper() in {
             "CC0-1.0", "CC-BY-4.0", "MIT", "APACHE-2.0", "BSD-3-CLAUSE", "ISC"}
 
@@ -127,8 +130,10 @@ def harness_sha(paths: list[Path]) -> str:
 
 
 def export_gate(rows: list[dict], allowed: set[str]) -> list[dict]:
-    """Every exported row carries only opaque tokens and allowed fields.
-    Fail-closed: an unknown field or a non-opaque identifier blocks the export.
+    """Validate staged row structure and the syntax of the case identifier.
+
+    This check cannot establish the meaning of an identifier, the sensitivity
+    of a value, or authorization to transmit the rows.
 
     `allowed` declares the export schema, including STRUCTURAL fields (arm,
     condition, block, segment - "the analysis is only feasible if the table

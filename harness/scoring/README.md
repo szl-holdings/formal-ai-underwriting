@@ -9,7 +9,7 @@ agreed in the collaboration correspondence (A. Vidal-Gadea, 2026-11-06):
   - **Scoring interface** — the rubric plugs in when the draft protocol lands
     (~the 12th); symmetric scoring of unsupported inference vs missed constraints
   - **Analysis scripts** — operate only on the exported results table
-  - **Export gate** — every artifact that leaves a site passes the same gate
+  - **Local row validation** — `export_gate` checks declared keys and case identifier syntax. A successful return leaves the rows in memory. Release authorization belongs to the holding site.
   - **Hash pinning** — the harness is reviewed and pinned by hash before it runs
 
 ## Status (honest)
