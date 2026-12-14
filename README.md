@@ -17,6 +17,10 @@
 
 > We aim to make it checkable what a model was trained on (signed receipts), which refusal policy it was evaluated against (measured, with sample sizes), and when its policy expiry is set. Lean proofs cover the locked receipt formulas, not model behaviour.
 
+## Scope and data boundary
+
+This repository holds the product specification and the executable `certification/bounds.py` module. The receipt chain, Lean proofs, training pipeline and inference service live in other szl-holdings repositories and services and are not implemented or verified here. Whether the repository is non-clinical, accepts patient data or PHI, or is synthetic-only is UNKNOWN.
+
 ## What this repository is
 
 Formal AI Underwriting is SZL Holdings' model-assurance specification. This repository holds its product
@@ -56,6 +60,14 @@ Every certified model ships with:
 ## Quick start: compute a certificate's risk bound
 
 Needs Python 3.11 or newer and nothing else (no runtime dependencies):
+
+## What this is NOT
+
+- It is not an implementation or verifier of the receipt chain, Lean proofs, training pipeline or inference service.
+- The described Lean proofs cover the locked receipt formulas, not model behaviour.
+- The expiry guarantee is not a proven bound; Conjecture 1 is advisory-only.
+- The optional `payments.paycheck` adapter does not sign or submit payments and does not change certification evidence.
+- No third-party certification is claimed.
 
 ```bash
 git clone https://github.com/szl-holdings/formal-ai-underwriting
