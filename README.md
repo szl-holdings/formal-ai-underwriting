@@ -197,7 +197,7 @@ What this repository's code establishes, and what it does not:
 - Models offered through the API ([docs/openapi.yaml](docs/openapi.yaml)) on Hugging Face:
   [SZL-Nemotron-Mini-4B-Estate-v1](https://huggingface.co/SZLHOLDINGS/SZL-Nemotron-Mini-4B-Estate-v1) ·
   [SZL-Khipu-1.5B-estate-sft-v1](https://huggingface.co/SZLHOLDINGS/SZL-Khipu-1.5B-estate-sft-v1) ·
-  [szl-receiptagent-qwen35-0.8b-dpo-v2](https://huggingface.co/SZLHOLDINGS/szl-receiptagent-qwen35-0.8b-dpo-v2)
+  szl-receiptagent-qwen35-0.8b-dpo-v2 (Hub repo removed 2026-11-25)
 - Product site: [a-11-oy.com](https://a-11-oy.com)
 
 ## License
